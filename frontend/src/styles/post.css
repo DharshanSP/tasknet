@@ -1,0 +1,476 @@
+/* ==========================================================================
+   Post cards, comment threads and the account dialog
+   ========================================================================== */
+
+.post-card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  scroll-margin-top: 90px;
+}
+
+.post-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.post-author-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.post-author-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.post-author-name {
+  color: var(--text);
+  font-size: 0.96rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.post-author-username {
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.post-time {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted-2);
+  font-size: 0.76rem;
+}
+
+.post-text {
+  margin: 12px 0 0;
+  color: var(--text-soft);
+  font-size: 0.96rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.post-image-wrap {
+  margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #05080f;
+}
+
+.post-image {
+  width: 100%;
+  max-height: 560px;
+  object-fit: contain;
+  background: #05080f;
+}
+
+.post-liked-by {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.post-liked-by svg {
+  flex: 0 0 auto;
+  color: var(--pink);
+}
+
+.post-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.post-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.post-action:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.post-action-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.post-action--like:hover {
+  background: rgba(249, 24, 128, 0.1);
+  color: #ff8fb8;
+}
+
+.post-action--like.post-action--active {
+  color: var(--pink);
+}
+
+.post-action--like.post-action--active:hover {
+  background: rgba(249, 24, 128, 0.12);
+  color: var(--pink);
+}
+
+.post-action--like.post-action--active svg {
+  animation: heart-pop 0.28s ease;
+}
+
+.post-action--comment.post-action--open {
+  background: var(--primary-soft);
+  color: var(--primary-bright);
+}
+
+.post-action--share {
+  margin-left: auto;
+}
+
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.32);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Comments
+   -------------------------------------------------------------------------- */
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.comments-loading {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0;
+  color: var(--primary-bright);
+}
+
+.comments-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid rgba(240, 82, 82, 0.3);
+  border-radius: 10px;
+  background: rgba(240, 82, 82, 0.06);
+  color: #ffc2c2;
+  font-size: 0.82rem;
+}
+
+.comments-retry,
+.comments-more {
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: var(--primary-bright);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.comments-retry:hover,
+.comments-more:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.comments-more {
+  align-self: center;
+}
+
+.comments-more:disabled {
+  opacity: 0.55;
+}
+
+.comments-empty {
+  margin: 0;
+  padding: 4px 0;
+  text-align: center;
+  color: var(--muted-2);
+  font-size: 0.84rem;
+}
+
+.comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.comment--pending {
+  opacity: 0.7;
+}
+
+.comment-bubble {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-elevated);
+}
+
+.comment-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.comment-username {
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.comment-time {
+  color: var(--muted-2);
+  font-size: 0.72rem;
+}
+
+.comment-text {
+  margin: 2px 0 0;
+  color: var(--text-soft);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.comment-form .input {
+  padding: 10px 15px;
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem;
+}
+
+.comment-send {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--primary-bright), var(--primary));
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(47, 128, 237, 0.3);
+  transition:
+    opacity 0.18s ease,
+    transform 0.12s ease;
+}
+
+.comment-send:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.comment-send:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.comment-send:disabled {
+  opacity: 0.45;
+}
+
+.comments-login {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  color: var(--muted);
+  font-size: 0.84rem;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   Account modal
+   -------------------------------------------------------------------------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(3, 6, 12, 0.74);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: fade-in 0.16s ease;
+}
+
+.modal {
+  width: 100%;
+  max-width: 400px;
+  padding: 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  animation: modal-in 0.18s ease;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 700;
+}
+
+.account-summary {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.account-summary-text {
+  min-width: 0;
+}
+
+.account-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.account-username {
+  color: var(--muted);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.account-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 16px 0;
+}
+
+.account-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  font-size: 0.85rem;
+}
+
+.account-row dt {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.account-row dd {
+  margin: 0;
+  color: var(--text-soft);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.account-guest {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.account-guest-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 420px) {
+  .post-card {
+    padding: 14px;
+  }
+
+  .post-action {
+    padding: 8px 9px;
+  }
+
+  .fab {
+    width: 50px;
+    height: 50px;
+  }
+}
