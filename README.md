@@ -195,9 +195,5 @@ Other scripts: `npm run lint`, `npm run build`, `npm run preview`.
 - `https://*.vercel.app` origins are also accepted by the backend CORS config for preview
   deployments.
 
-## Deliberate scope
-
-- Text + image posts, likes and comments only; editing/deleting posts, profiles/avatars,
-  follow/notifications and password reset are out of scope.
-- Images live in MongoDB as base64 (per project requirements), which keeps deployment simple but
-  is less efficient than object storage; the client compression keeps documents small.
+ Demo login: demo@example.com / secret123
+- Other seeded users: maya_c, arjun_p, alice_w, bob_b, sofia_r — same password secret123
