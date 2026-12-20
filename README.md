@@ -44,6 +44,126 @@ Inspired by the Social page of the TaskPlanet app (dark, mobile-first feed UI) a
 > works even on Windows machines where native `.node` binaries are blocked by Application Control
 > policy. It is equivalent to the native Rollup build, just slightly slower.
 
+## Architecture
+
+### System overview
+
+```mermaid
+flowchart LR
+  User["User's browser"] -->|"1. Loads SPA assets"| Vercel["Vercel<br/>React static build (dist/)"]
+  User -->|"2. JSON /api requests + JWT"| Render["Render Web Service<br/>Express REST API"]
+  Render -->|"Mongoose"| Atlas[("MongoDB Atlas<br/>users + posts")]
+  Vercel -.->|"SPA calls /api via VITE_API_URL"| Render
+  Repo["GitHub main<br/>DharshanSP/tasknet"] -->|"auto deploy frontend/"| Vercel
+  Repo -->|"auto deploy backend/"| Render
+```
+
+The repository is a monorepo:
+
+- **`frontend/`** is built with Vite and deployed to Vercel as static files. `vercel.json` rewrites
+  all paths to `index.html` so React Router routes such as `/login` and `/signup` work on refresh.
+  The browser calls the API at `VITE_API_URL` (production) or through the Vite dev proxy `/api`
+  (local development).
+- **`backend/`** is an Express app deployed to Render. It exposes `/api/auth`, `/api/posts` and
+  `/api/health`, and connects to MongoDB Atlas through Mongoose.
+- **MongoDB Atlas** holds the only two collections: `users` and `posts`. Likes and comments are
+  embedded in each post document, so the feed is a single-collection read.
+
+### Request lifecycle
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as Browser (React SPA)
+  participant V as Vercel
+  participant R as Render (Express)
+  participant M as MongoDB Atlas
+  B->>V: GET / (HTML, JS, CSS)
+  V-->>B: index.html + hashed assets
+  B->>R: GET /api/auth/me (Bearer token if stored)
+  B->>R: GET /api/posts?limit=6&sort=latest
+  R->>R: Helmet → CORS → rate limit → JSON → route auth → Zod validation
+  R->>M: Post.find(filter).sort(...).limit(limit + 1)
+  M-->>R: matching post documents
+  R-->>B: { posts, nextCursor, hasMore }
+  B->>R: POST /api/posts/:id/like (Bearer JWT)
+  R->>M: Load post, toggle embedded like, update likesCount
+  R-->>B: { liked, likesCount, likedBy }
+```
+
+1. **Authentication**: `POST /api/auth/signup` hashes the password with bcrypt and returns a 7-day
+   JWT. `AuthProvider` stores the token in `localStorage` and restores the session on refresh with
+   `GET /api/auth/me`. Axios attaches `Authorization: Bearer <token>` to every request.
+2. **Reading the feed**: `GET /api/posts` is public and accepts optional auth so each post includes
+   the viewer's `isLiked` state. Query parameters support search (`q`), sorting
+   (`latest | liked | commented`), `author=me`, and keyset `cursor` pagination with `limit + 1`
+   lookahead to compute `hasMore` without a count query. Feed previews include the two newest
+   comments.
+3. **Writing data**: post creation, like toggles, and comment creation require a valid JWT. Zod
+   schemas validate payloads (text lengths, image data URI type/size); controllers maintain the
+   denormalized `likesCount` / `commentsCount` counters in the same update as the embedded writes.
+4. **Image pipeline**: the browser resizes and re-encodes selected images to JPEG on a canvas
+   (max 1080px, ~600KB target), sends a base64 data URI inside the post JSON, and the API validates
+   and stores it in the `posts` collection.
+5. **Error handling and safety**: Helmet headers, a strict CORS allowlist (configured `CLIENT_URL`
+   plus `*.vercel.app` previews), rate limits on `/api` and auth endpoints, a 2MB JSON body cap,
+   and a central error handler that never leaks stack traces or password hashes.
+
+### Data model
+
+```mermaid
+erDiagram
+  USERS ||--o{ POSTS : authors
+  USERS {
+    ObjectId _id
+    string name
+    string username
+    string email
+    string passwordHash
+    Date createdAt
+    Date updatedAt
+  }
+  POSTS {
+    ObjectId _id
+    ObjectId author
+    string authorName
+    string authorUsername
+    string text
+    string image
+    array likes
+    array comments
+    number likesCount
+    number commentsCount
+    Date createdAt
+    Date updatedAt
+  }
+```
+
+- `posts.author` references `users._id`; author name and username are denormalized onto the post
+  for search and sorting without a join/lookup.
+- `posts.likes` stores `{ user, username }` and `posts.comments` stores
+  `{ _id, user, username, text, createdAt }`. Usernames are embedded so the feed can render
+  "Liked by @..." and comments without extra queries.
+- Indexes support the latest/liked/commented feed sorts, author feeds, and author-based searches.
+
+### Deployment topology
+
+```mermaid
+flowchart TB
+  Dev["Developer push to main"] --> GH["GitHub: DharshanSP/tasknet"]
+  GH -->|"Root: frontend<br/>npm run build → dist/"| Vercel["Vercel Project<br/>SPA rewrites"]
+  GH -->|"Root: backend<br/>npm install → npm start"| Render["Render Web Service<br/>health check /api/health"]
+  Render -->|"MONGODB_URI"| Atlas[("MongoDB Atlas<br/>tasknet_social")]
+  Vercel -->|"VITE_API_URL"| Render
+  Render -->|"CLIENT_URL allowlist"| Vercel
+```
+
+| Component | Platform | Configuration |
+| --------- | -------- | ------------- |
+| Frontend  | Vercel   | Root `frontend`, build `npm run build`, output `dist`, env `VITE_API_URL=https://<backend>/api` |
+| Backend   | Render   | Root `backend`, build `npm install`, start `npm start`, health check `/api/health`, env `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL` |
+| Database  | MongoDB Atlas | Database `tasknet_social`, user with read/write access, network access for Render |
+
 ## Project structure
 
 ```
