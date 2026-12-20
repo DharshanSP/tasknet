@@ -8,9 +8,14 @@ Inspired by the Social page of the TaskPlanet app (dark, mobile-first feed UI) a
 
 ## Live links
 
-- Frontend: _pending deployment (Vercel)_
-- Backend API: _pending deployment (Render)_
-- Repository: https://github.com/DharshanSP/tasknet
+- **Frontend:** https://tasknet-social.vercel.app
+- **Backend API:** https://tasknet-api-8ynj.onrender.com/api
+- **API health:** https://tasknet-api-8ynj.onrender.com/api/health
+- **Repository:** https://github.com/DharshanSP/tasknet
+
+The live demo is seeded with the sample data below — log in with `demo@example.com` /
+`secret123` or create your own account. The backend runs on Render's free plan, so the first
+request after a period of inactivity can take up to a minute while the instance wakes up.
 
 ## Features
 
@@ -269,7 +274,7 @@ npm run dev          # http://localhost:5173 (proxies /api to http://localhost:5
 
 Other scripts: `npm run lint`, `npm run build`, `npm run preview`.
 
-### Local demo data
+### Demo data
 
 With the API running (for example via `npm run dev:memory`), seed sample users, posts, likes and
 comments:
@@ -277,6 +282,9 @@ comments:
 ```bash
 cd backend
 npm run seed         # skips seeding if Maya already has posts
+
+# seed a different API (the live deployment is already seeded with this data):
+API_URL=https://tasknet-api-8ynj.onrender.com/api npm run seed
 ```
 
 Demo accounts (all use password `secret123`):
@@ -338,6 +346,17 @@ Seeded content: 5 posts (including one image post with an abstract gradient), 10
 - After deploying, add the Vercel URL to `CLIENT_URL` on Render and redeploy if needed.
 - `https://*.vercel.app` origins are also accepted by the backend CORS config for preview
   deployments.
+
+### Live environment
+
+| Component | Platform | Configuration |
+| --------- | -------- | ------------- |
+| Frontend | Vercel | https://tasknet-social.vercel.app — project `tasknet-social`, root `frontend`, env `VITE_API_URL=https://tasknet-api-8ynj.onrender.com/api` |
+| Backend | Render | https://tasknet-api-8ynj.onrender.com — service `tasknet-api`, root `backend`, region Singapore, free plan, health check `/api/health`, `CLIENT_URL=https://tasknet-social.vercel.app` |
+| Database | MongoDB Atlas | Database `tasknet_social` on cluster `cluster0.yiomla1` |
+
+Both Vercel and Render auto-deploy from `main`. The backend stores its environment secrets in
+Render's environment settings (never in the repository).
 
 ## Deliberate scope
 
