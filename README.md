@@ -269,6 +269,30 @@ npm run dev          # http://localhost:5173 (proxies /api to http://localhost:5
 
 Other scripts: `npm run lint`, `npm run build`, `npm run preview`.
 
+### Local demo data
+
+With the API running (for example via `npm run dev:memory`), seed sample users, posts, likes and
+comments:
+
+```bash
+cd backend
+npm run seed         # skips seeding if Maya already has posts
+```
+
+Demo accounts (all use password `secret123`):
+
+| Email | Username | Name |
+| ----- | -------- | ---- |
+| `demo@example.com` | `demo_user` | Demo User |
+| `maya@example.com` | `maya_c` | Maya Chen |
+| `arjun@example.com` | `arjun_p` | Arjun Patel |
+| `alice@example.com` | `alice_w` | Alice Walker |
+| `bob@example.com` | `bob_b` | Bob Builder |
+| `sofia@example.com` | `sofia_r` | Sofia Reyes |
+
+Seeded content: 5 posts (including one image post with an abstract gradient), 10 likes and
+7 comments, enough to exercise search, likes, comments and the sorted views.
+
 ### Environment variables
 
 **backend/.env**
@@ -315,5 +339,11 @@ Other scripts: `npm run lint`, `npm run build`, `npm run preview`.
 - `https://*.vercel.app` origins are also accepted by the backend CORS config for preview
   deployments.
 
- Demo login: demo@example.com / secret123
-- Other seeded users: maya_c, arjun_p, alice_w, bob_b, sofia_r — same password secret123
+## Deliberate scope
+
+- Text + image posts, likes and comments only; editing/deleting posts, profiles/avatars,
+  follow/notifications and password reset are out of scope.
+- Images live in MongoDB as base64 (per project requirements), which keeps deployment simple but
+  is less efficient than object storage; the client compression keeps documents small.
+- Demo accounts exist only so reviewers can try the app quickly; do not reuse demo passwords for
+  real accounts.

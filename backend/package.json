@@ -12,6 +12,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "dev:memory": "node scripts/dev-memory.mjs",
+    "seed": "node scripts/seed.mjs",
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
