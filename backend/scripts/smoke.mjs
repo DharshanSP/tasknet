@@ -314,6 +314,21 @@ async function main() {
     assert.equal(status, 404);
   });
 
+  await step('concurrent like toggles from one user never duplicate or lose likes', async () => {
+    const [first, second] = await Promise.all([
+      request(`/posts/${postD.id}/like`, { method: 'POST', token: aliceToken }),
+      request(`/posts/${postD.id}/like`, { method: 'POST', token: aliceToken }),
+    ]);
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 200);
+
+    const { data } = await request('/posts', { token: aliceToken });
+    const post = data.posts.find((item) => item.id === postD.id);
+    assert.equal(post.likesCount, 0);
+    assert.deepEqual(post.likedBy, []);
+    assert.equal(post.isLiked, false);
+  });
+
   await step('comments are created and store usernames', async () => {
     const first = await request(`/posts/${postA.id}/comments`, {
       method: 'POST',
@@ -392,6 +407,28 @@ async function main() {
     assert.equal(commented.status, 200);
     assert.equal(commented.data.posts[0].id, postA.id);
     assert.equal(commented.data.posts[0].commentsCount, 2);
+  });
+
+  await step('concurrent comments are all stored and counted', async () => {
+    const results = await Promise.all(
+      [1, 2, 3].map((number) =>
+        request(`/posts/${postD.id}/comments`, {
+          method: 'POST',
+          token: bobToken,
+          body: { text: `Concurrent comment ${number}` },
+        }),
+      ),
+    );
+    for (const result of results) assert.equal(result.status, 201);
+
+    const list = await request(`/posts/${postD.id}/comments?limit=10`);
+    assert.equal(list.status, 200);
+    assert.equal(list.data.comments.length, 3);
+    assert.equal(new Set(list.data.comments.map((comment) => comment.id)).size, 3);
+
+    const { data } = await request('/posts', { token: bobToken });
+    const post = data.posts.find((item) => item.id === postD.id);
+    assert.equal(post.commentsCount, 3);
   });
 
   await step('feed search matches post text and author username', async () => {

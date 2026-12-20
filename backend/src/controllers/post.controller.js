@@ -110,27 +110,56 @@ export async function createPost(req, res) {
   return res.status(201).json({ post: post.toPublicJSON(req.user.id) });
 }
 
-/** POST /api/posts/:id/like — toggles the current user's like. */
+/**
+ * POST /api/posts/:id/like — toggles the current user's like.
+ *
+ * Implemented as a single aggregation-pipeline update so concurrent requests
+ * from the same user cannot create duplicate likes or lose a toggle: MongoDB
+ * serializes writes per document and each update sees the previous result.
+ */
 export async function toggleLike(req, res) {
-  const post = await Post.findById(req.params.id);
+  const viewerId = new mongoose.Types.ObjectId(req.user.id);
+  const viewer = viewerId.toString();
+
+  const post = await Post.findOneAndUpdate(
+    { _id: req.params.id },
+    [
+      {
+        $set: {
+          likes: {
+            $cond: [
+              { $in: [viewerId, { $ifNull: ['$likes.user', []] }] },
+              {
+                $filter: {
+                  input: '$likes',
+                  as: 'like',
+                  cond: { $ne: ['$$like.user', viewerId] },
+                },
+              },
+              {
+                $concatArrays: [
+                  { $ifNull: ['$likes', []] },
+                  [{ user: viewerId, username: req.user.username }],
+                ],
+              },
+            ],
+          },
+        },
+      },
+      {
+        $set: {
+          likesCount: { $size: '$likes' },
+          updatedAt: '$$NOW',
+        },
+      },
+    ],
+    { new: true },
+  );
+
   if (!post) return res.status(404).json({ message: 'Post not found' });
 
-  const existingIndex = post.likes.findIndex((like) => like.user.toString() === req.user.id);
-  let liked;
-
-  if (existingIndex >= 0) {
-    post.likes.splice(existingIndex, 1);
-    liked = false;
-  } else {
-    post.likes.push({ user: req.user.id, username: req.user.username });
-    liked = true;
-  }
-
-  post.likesCount = post.likes.length;
-  await post.save();
-
   return res.json({
-    liked,
+    liked: post.likes.some((like) => like.user.toString() === viewer),
     likesCount: post.likesCount,
     likedBy: post.likes.map((like) => like.username),
   });
@@ -138,18 +167,23 @@ export async function toggleLike(req, res) {
 
 /** POST /api/posts/:id/comments — appends a comment and returns it. */
 export async function addComment(req, res) {
-  const post = await Post.findById(req.params.id);
-  if (!post) return res.status(404).json({ message: 'Post not found' });
-
-  post.comments.push({
-    user: req.user.id,
+  const comment = {
+    _id: new mongoose.Types.ObjectId(),
+    user: new mongoose.Types.ObjectId(req.user.id),
     username: req.user.username,
     text: req.body.text,
-  });
-  post.commentsCount = post.comments.length;
-  await post.save();
+    createdAt: new Date(),
+  };
 
-  const comment = post.comments[post.comments.length - 1];
+  // Atomic push + increment so simultaneous comments are never overwritten.
+  const post = await Post.findOneAndUpdate(
+    { _id: req.params.id },
+    { $push: { comments: comment }, $inc: { commentsCount: 1 } },
+    { new: true },
+  );
+
+  if (!post) return res.status(404).json({ message: 'Post not found' });
+
   return res.status(201).json({
     comment: serializeComment(comment),
     commentsCount: post.commentsCount,
