@@ -74,6 +74,21 @@ async function main() {
     assert.equal(data.status, 'ok');
   });
 
+  await step('GET / and /api return service info instead of 404', async () => {
+    const apiInfo = await request('');
+    assert.equal(apiInfo.status, 200);
+    assert.equal(apiInfo.data.name, 'TaskNet Social API');
+    assert.equal(apiInfo.data.status, 'ok');
+
+    const origin = base.replace(/\/api$/, '');
+    const rootResponse = await fetch(`${origin}/`);
+    assert.equal(rootResponse.status, 200);
+    const rootInfo = await rootResponse.json();
+    assert.equal(rootInfo.name, 'TaskNet Social API');
+    assert.ok(rootInfo.frontend);
+    assert.equal(rootInfo.health, '/api/health');
+  });
+
   const alice = {
     name: 'Alice Walker',
     username: 'Alice_W',

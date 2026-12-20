@@ -186,7 +186,7 @@ tasknet/
 │  ├─ vercel.json                   # SPA rewrite for Vercel
 │  └─ vite.config.js                # /api dev proxy -> http://localhost:5000
 ├─ backend/
-│  ├─ scripts/smoke.mjs             # End-to-end API smoke test (33 checks, in-memory DB)
+│  ├─ scripts/smoke.mjs             # End-to-end API smoke test (34 checks, in-memory DB)
 │  ├─ scripts/dev-memory.mjs        # Local API backed by an ephemeral in-memory MongoDB
 │  └─ src/
 │     ├─ app.js                     # Express app wiring (kept separate for tests)
@@ -261,7 +261,7 @@ Run the API smoke test (no Atlas credentials needed; downloads an ephemeral Mong
 first run):
 
 ```bash
-npm run smoke        # 33 checks: auth, feed, posts, likes, comments, sorting, search, pagination
+npm run smoke        # 34 checks: auth, feed, posts, likes, comments, sorting, search, pagination
 ```
 
 ### 2. Frontend
